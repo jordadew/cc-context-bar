@@ -5,7 +5,7 @@ A Claude Code status bar that tells you when you're burning through context — 
 Most Claude Code users don't realise their session cost is compounding quadratically until the context bar is already red. This script adds a cost-aware progress bar to your status line with thresholds derived from Anthropic's actual pricing data, calibrated differently for each model.
 
 ```
-[████░░░░░░░░░░] 30% | 🅾️ Opus 4.6 | ↓8.2k ↑2.1k | 5h 42% 1h58m · 7d 61%● 3d4h | ◑ 28m
+[████░░░░░░░░░░] 30% | 🅾️ Opus 4.6 | ↓8.2k ↑2.1k | 5h 42% 1h58m · 7d 61%▲ (+4) 3d4h | ◑ 28m
 [█████░░░░░░░░░] 40% | ✴️ Sonnet 5.5 | ↓12k ↑3.1k | 5h 68% 3h4m · 7d 74%▲ 2d | ◕ 41m
 [███████░░░░░░░] 50% | ❇️ Haiku 4.5 | ↓5.9k ↑1.8k | 5h 91% 22m · 7d 38%▼ 4d | ○ cold
 ```
@@ -36,17 +36,15 @@ Opus fires early because 30% of a 1M context window at Opus cache-read rates cos
 
 **5-hour and 7-day usage windows** — how much of each Max/Pro rate-limit window you've spent, plus a live countdown to reset (`5h 42% 1h58m · 7d 61% 3d4h`). Each goes orange at 60%, red at 85%. Uses Claude Code's native `rate_limits` data — appears once the session's first API response lands, and silently omits itself otherwise (e.g. early in a session or on non-subscription auth).
 
-**7-day pace glyph** — a dim glyph after the 7d % showing where you'll land at reset if you keep burning at your window-average rate (`used% / elapsed%`):
+**7-day pace** — how far ahead or behind a straight-line pace you are, in points: `used% − elapsed%`. At 21% used with 16% of the week gone, that's `7d 21%▲ (+5)`. Every point is about 1.7h of usage.
 
-| Glyph | Projected at reset | Meaning |
-|-------|--------------------|---------|
-| `▲▲` | ≥130% | Out well before reset |
-| `▲` | 105–130% | Over, will probably hit the cap |
-| `●` | 90–105% | On track, you use it all |
-| `▼` | 70–90% | Under, some quota left unused |
-| `▼▼` | <70% | Well under, a lot of quota left unused |
+| Shown | Lead | Meaning |
+|-------|------|---------|
+| `▲ (+n)` | +3 or more | Ahead, will hit the cap before reset at this rate |
+| nothing | −2 to +2 | On pace, you use it all |
+| `▼ (−n)` | −3 or less | Behind, quota will go unused |
 
-Blank for the first 10% of the window (the projection is noise), once you're at 100%, or without a reset time. A ±2% dead zone stops it flickering at band edges; the last level is kept in `~/.claude/.pace-state`. The bands are in `window_str` in `statusline.sh`.
+Glyph and number always show together. Once shown they hold until you're back within ±2, so they don't flicker. Blank for the first 10% of the window, once you're at 100%, or without a reset time. The last state is kept in `~/.claude/.pace-state`; the thresholds are in `window_str` in `statusline.sh`.
 
 **Prompt-cache countdown** — a pie that empties by quarter over the 1h cache TTL since the last assistant turn (`● ◕ ◑ ◔`), orange at 20m, red at 5m, grey `○ cold` once expired. Read from the session transcript.
 

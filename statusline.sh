@@ -133,35 +133,35 @@ window_str() {
     elif [ "$pct_int" -ge 60 ]; then win_color=$(printf '\033[38;5;208m')
     else win_color=""; fi
 
-    # 7d pace glyph: projected landing at reset = used% / elapsed%.
-    # <70 ▼▼ · 70-90 ▼ · 90-105 ● · 105-130 ▲ · >=130 ▲▲. Blank during the
+    # Lead = used% minus elapsed% (points vs straight-line pace), shown as
+    # "7d 21%▲ (+5)". ▲ at +3 or more, ▼ at -3 or less, nothing in between;
+    # once shown it holds until back inside ±2 (no flicker). Blank during the
     # first 10% of the window, once >=100% used, or without a reset time.
-    glyph=""
+    glyph=""; pace_n=""
     if [ "$1" = 7d ] && [ -n "$3" ] && [ "$pct_int" -lt 100 ]; then
         state="$HOME/.claude/.pace-state"
         prev=$(cat "$state" 2>/dev/null)
-        lvl=$(awk -v u="$2" -v r="$3" -v now="$(date +%s)" -v prev="$prev" 'BEGIN {
+        set -- "$1" "$2" "$3" $(awk -v u="$2" -v r="$3" -v now="$(date +%s)" -v prev="$prev" 'BEGIN {
             e = 1 - (r - now) / 604800
-            if (e < 0.10 || e > 1) { print "none"; exit }
-            p = u / e                       # projected % at reset
-            b[1] = 70; b[2] = 90; b[3] = 105; b[4] = 130   # symmetric ~30 pts around 100
-            if (prev ~ /^[0-4]$/) {         # +-2 dead zone around band edges
-                l = prev + 0
-                while (l < 4 && p >= b[l+1] + 2) l++
-                while (l > 0 && p <  b[l]   - 2) l--
-            } else { l = 0; for (i = 1; i <= 4; i++) if (p >= b[i]) l = i }
-            print l
+            if (e < 0.10 || e > 1) { print "none 0"; exit }
+            d = u - e * 100; n = (d < 0) ? -int(-d + 0.5) : int(d + 0.5)   # lead, rounded
+            if      (prev == "2" && n >=  2) l = 2   # hold ▲
+            else if (prev == "0" && n <= -2) l = 0   # hold ▼
+            else l = (n >= 3) ? 2 : (n <= -3) ? 0 : 1
+            printf "%d %+d\n", l, n            # 0 behind · 1 on pace · 2 ahead
         }')
+        lvl=$4
+        case "$lvl" in [0-2]) echo "$lvl" > "$state" ;; esac
         case "$lvl" in
-            0) g="▼▼" ;; 1) g="▼" ;; 2) g="●" ;; 3) g="▲" ;; 4) g="▲▲" ;; *) g="" ;;
+            0) g="▼" ;; 2) g="▲" ;; *) g="" ;;
         esac
         if [ -n "$g" ]; then
-            echo "$lvl" > "$state"
             glyph="$(printf '\033[2m')${g}$(printf '\033[22m')"
+            pace_n=" $(printf '\033[2m')($5)$(printf '\033[22m')"
         fi
     fi
 
-    printf "%s%s %s%%%s%s%s%s" "$win_color" "$1" "$pct_int" "$glyph" "$countdown" "$(printf '\033[0m')"
+    printf "%s%s %s%%%s%s%s%s" "$win_color" "$1" "$pct_int" "$glyph" "$pace_n" "$countdown" "$(printf '\033[0m')"
 }
 
 five_str=$(window_str 5h "$five_pct" "$five_reset")
