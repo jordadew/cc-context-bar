@@ -157,7 +157,7 @@ window_str() {
         esac
         if [ -n "$g" ]; then
             glyph="$(printf '\033[2m')${g}$(printf '\033[22m')"
-            pace_n=" $(printf '\033[2m')($5)$(printf '\033[22m')"
+            pace_n=" ($5)"
         fi
     fi
 
