@@ -34,7 +34,7 @@ Opus fires early because 30% of a 1M context window at Opus cache-read rates cos
 
 **Token counts** — input/output tokens for the session shown inline.
 
-**5-hour and 7-day usage windows** — how much of each Max/Pro rate-limit window you've spent, plus a live countdown to reset (`S 42% 1h58m · W 61% 3d4h`). **S** (5-hour session) is labelled in mint and **W** (7-day week) in hot pink so the two never blur;  marks the countdown. Each percentage goes orange at 60%, red at 85%. Uses Claude Code's native `rate_limits` data — appears once the session's first API response lands, and silently omits itself otherwise (e.g. early in a session or on non-subscription auth).
+**5-hour and 7-day usage windows** — how much of each Max/Pro rate-limit window you've spent, plus a live countdown to reset (`S 42% 1h58m · W 61% 3d4h`). **S** (5-hour session) is labelled in spring green and **W** (7-day week) in indigo so the two never blur. Each percentage goes orange at 60%, red at 85%. Uses Claude Code's native `rate_limits` data — appears once the session's first API response lands, and silently omits itself otherwise (e.g. early in a session or on non-subscription auth).
 
 **7-day pace** — how far ahead or behind a straight-line pace you are, in points: `used% − elapsed%`. At 21% used with 16% of the week gone, that's `W 21%▲ (+5)`. Every point is about 1.7h of usage.
 

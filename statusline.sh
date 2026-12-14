@@ -161,10 +161,10 @@ window_str() {
         fi
     fi
 
-    # Label: S (5-hour session) mint, W (7-day week) hot pink — distinct from model/threshold colours
+    # Label: S (5-hour session) spring green, W (7-day week) indigo — distinct from model/threshold colours
     case "$1" in
-        5h) lbl="$(printf '\033[1;38;5;86m')S$(printf '\033[0m')" ;;
-        7d) lbl="$(printf '\033[1;38;5;213m')W$(printf '\033[0m')" ;;
+        5h) lbl="$(printf '\033[1;38;5;48m')S$(printf '\033[0m')" ;;
+        7d) lbl="$(printf '\033[1;38;5;63m')W$(printf '\033[0m')" ;;
         *)  lbl="$1" ;;
     esac
     printf "%s %s%s%%%s%s%s%s" "$lbl" "$win_color" "$pct_int" "$glyph" "$pace_n" "$countdown" "$(printf '\033[0m')"
