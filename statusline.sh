@@ -111,7 +111,7 @@ fi
 # --- Usage windows: 5-hour + 7-day ---
 # Native fields (Pro/Max only, present after first API response of the session).
 # Absent early in a session or on non-subscription auth — degrade to nothing.
-# window_str <label> <pct> <resets_at> -> e.g. "5h 29% 3h58m" / "7d 30% 3d"
+# window_str <5h|7d> <pct> <resets_at> -> e.g. "S 29% ↻3h58m" / "W 30% ↻3d4h"
 window_str() {
     [ -n "$2" ] || return
     pct_int=$(printf "%.0f" "$2")
@@ -123,9 +123,9 @@ window_str() {
         [ "$rem" -lt 0 ] && rem=0
         d=$(( rem / 86400 )); h=$(( (rem % 86400) / 3600 )); m=$(( (rem % 3600) / 60 ))
         # 7d window: days + hours, then hours + minutes on the last day
-        if   [ "$d" -gt 0 ]; then countdown=" ${d}d${h}h"
-        elif [ "$h" -gt 0 ]; then countdown=" ${h}h${m}m"
-        else countdown=" ${m}m"; fi
+        if   [ "$d" -gt 0 ]; then countdown=" ↻${d}d${h}h"
+        elif [ "$h" -gt 0 ]; then countdown=" ↻${h}h${m}m"
+        else countdown=" ↻${m}m"; fi
     fi
 
     # Color on how much of the window is spent — orange getting tight, red nearly gone
@@ -161,7 +161,13 @@ window_str() {
         fi
     fi
 
-    printf "%s%s %s%%%s%s%s%s" "$win_color" "$1" "$pct_int" "$glyph" "$pace_n" "$countdown" "$(printf '\033[0m')"
+    # Label: S (5-hour session) mint, W (7-day week) hot pink — distinct from model/threshold colours
+    case "$1" in
+        5h) lbl="$(printf '\033[1;38;5;86m')S$(printf '\033[0m')" ;;
+        7d) lbl="$(printf '\033[1;38;5;213m')W$(printf '\033[0m')" ;;
+        *)  lbl="$1" ;;
+    esac
+    printf "%s %s%s%%%s%s%s%s" "$lbl" "$win_color" "$pct_int" "$glyph" "$pace_n" "$countdown" "$(printf '\033[0m')"
 }
 
 five_str=$(window_str 5h "$five_pct" "$five_reset")
