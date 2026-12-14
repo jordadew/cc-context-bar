@@ -5,9 +5,9 @@ A Claude Code status bar that tells you when you're burning through context — 
 Most Claude Code users don't realise their session cost is compounding quadratically until the context bar is already red. This script adds a cost-aware progress bar to your status line with thresholds derived from Anthropic's actual pricing data, calibrated differently for each model.
 
 ```
-[████░░░░░░░░░░] 30% | 🅾️ Opus 4.6 | ↓8.2k ↑2.1k | S 42% ↻1h58m · W 61%▲ (+4) ↻3d4h | ◑ 28m
-[█████░░░░░░░░░] 40% | ✴️ Sonnet 5.5 | ↓12k ↑3.1k | S 68% ↻3h4m · W 74%▲ ↻2d | ◕ 41m
-[███████░░░░░░░] 50% | ❇️ Haiku 4.5 | ↓5.9k ↑1.8k | S 91% ↻22m · W 38%▼ ↻4d | ○ cold
+[████░░░░░░░░░░] 30% | 🅾️ Opus 4.6 | ↓8.2k ↑2.1k | S 42% 1h58m · W 61%▲ (+4) 3d4h | ◑ 28m
+[█████░░░░░░░░░] 40% | ✴️ Sonnet 5.5 | ↓12k ↑3.1k | S 68% 3h4m · W 74%▲ 2d | ◕ 41m
+[███████░░░░░░░] 50% | ❇️ Haiku 4.5 | ↓5.9k ↑1.8k | S 91% 22m · W 38%▼ 4d | ○ cold
 ```
 
 ---
@@ -34,7 +34,7 @@ Opus fires early because 30% of a 1M context window at Opus cache-read rates cos
 
 **Token counts** — input/output tokens for the session shown inline.
 
-**5-hour and 7-day usage windows** — how much of each Max/Pro rate-limit window you've spent, plus a live countdown to reset (`S 42% ↻1h58m · W 61% ↻3d4h`). **S** (5-hour session) is labelled in mint and **W** (7-day week) in hot pink so the two never blur; ↻ marks the countdown. Each percentage goes orange at 60%, red at 85%. Uses Claude Code's native `rate_limits` data — appears once the session's first API response lands, and silently omits itself otherwise (e.g. early in a session or on non-subscription auth).
+**5-hour and 7-day usage windows** — how much of each Max/Pro rate-limit window you've spent, plus a live countdown to reset (`S 42% 1h58m · W 61% 3d4h`). **S** (5-hour session) is labelled in mint and **W** (7-day week) in hot pink so the two never blur;  marks the countdown. Each percentage goes orange at 60%, red at 85%. Uses Claude Code's native `rate_limits` data — appears once the session's first API response lands, and silently omits itself otherwise (e.g. early in a session or on non-subscription auth).
 
 **7-day pace** — how far ahead or behind a straight-line pace you are, in points: `used% − elapsed%`. At 21% used with 16% of the week gone, that's `W 21%▲ (+5)`. Every point is about 1.7h of usage.
 
